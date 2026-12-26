@@ -1,6 +1,8 @@
-# Chore Jar
+# Family Chore Assignments
 
 Chores and rewards for a family, on one shared phone or tablet. Children tap their picture and mark chores done. A parent approves them behind a PIN.
+
+It was first published as Chore Jar. `chore-jar` stays in the address, the saved data and the backups, so nothing saved is lost.
 
 **App:** https://jimperry-panda2770.github.io/chore-jar/
 

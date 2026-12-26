@@ -1,7 +1,7 @@
 {
   "id": "/chore-jar/",
-  "name": "Chore Jar",
-  "short_name": "Chore Jar",
+  "name": "Family Chore Assignments",
+  "short_name": "Family Chores",
   "description": "Chores and rewards on one shared phone. Everything stays on the device.",
   "lang": "en",
   "start_url": "./",
