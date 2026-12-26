@@ -4,14 +4,20 @@ self.APP = {
   // The id is never shown. It names the saved data, so changing it would lose what families have saved.
   id: 'chore-jar',
   name: 'Family Chore Assignments',
-  version: '1.0.1',
-  url: 'https://jimperry-panda2770.github.io/chore-jar/',
+  version: '1.0.2',
+  url: 'https://jimperry-panda2770.github.io/family-chore-assignments/',
   // The address that receives feedback. Only the parent area can send any. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   careful: 'Please leave out children\u2019s names.',
   invite: 'Family Chore Assignments keeps track of chores and rewards on one shared phone. No sign-up, no ads.',
   thanks: 'Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
+    { version: '1.0.2', date: 'December 26, 2026', main: 'A family house that lights up.', items: [
+      'A house takes the place of the jar. Its windows light up as chores are approved.',
+      'The app has a new icon to match.',
+      'The app has a new web address. If it was already on your Home Screen, install it again from the new address.',
+      'The update message no longer covers the buttons at the top.'
+    ] },
     { version: '1.0.1', date: 'December 26, 2026', main: 'A new name: Family Chore Assignments.', items: [
       'Chore Jar is now called Family Chore Assignments, because another app already uses the old name.',
       'Nothing else changed. Everything you saved is still here.'

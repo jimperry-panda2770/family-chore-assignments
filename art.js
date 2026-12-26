@@ -1,5 +1,5 @@
 'use strict';
-// Drawings made for this app: the children's pictures and the jar that fills up.
+// Drawings made for this app: the children's pictures and the family house.
 {
 const eye = (x, y, r = 2.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#22252e"/>`, smile = (x, y, w) => `<path d="M${x - w} ${y}q${w} ${w * 1.1} ${w * 2} 0" fill="none" stroke="#22252e" stroke-width="2.2" stroke-linecap="round"/>`;
 const PICS = [
@@ -19,13 +19,10 @@ const PICS = [
 const COLORS = ['Sky', 'Mint', 'Sunshine', 'Peach', 'Rose', 'Lilac', 'Sand', 'Stone'];
 const face = (k, big) => `<span class="face c${k.color}${big ? ' big' : ''}" aria-hidden="true"><svg viewBox="0 0 60 60">${PICS[k.pic][1]}</svg></span>`;
 
-// Where each coin rests, from the bottom of the jar up
-const SPOTS = [[52, 151], [78, 155], [104, 153], [128, 150], [64, 136], [90, 139], [116, 136], [51, 121], [77, 122], [103, 122], [129, 120], [64, 106], [90, 107], [116, 105], [52, 92], [78, 92], [104, 91], [127, 90]];
-const coin = (x, y, i) => `<g transform="translate(${x} ${y}) rotate(${(i * 47) % 30 - 15})"><ellipse rx="14" ry="11.500" fill="#d1920f"/><ellipse cy="-2" rx="14" ry="11.500" fill="#f7c63f"/><ellipse cy="-2" rx="9.500" ry="7.200" fill="none" stroke="#d99f1c" stroke-width="2"/></g>`;
-const star = (x, y, i) => `<path transform="translate(${x} ${y - 2}) rotate(${(i * 61) % 50 - 25})" d="M0-14l4 8.800 9.600 1.100-7.100 6.500 1.900 9.500L0 7.200l-8.400 4.700 1.900-9.500-7.100-6.500L-4-5.200z" fill="${['#f7c63f', '#ff9db5', '#8fd3f0'][i % 3]}" stroke="#0003" stroke-width="1.500"/>`;
-const badge = (x, y, i) => `<g transform="translate(${x} ${y - 2})"><circle r="12.500" fill="${['#7fd0a4', '#8fc9ee', '#f7c63f'][i % 3]}"/><path d="M-5 .5l3.500 3.700L5.500-4" fill="none" stroke="#17303a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-// n: how full, 0 to 18. kind: money, stars or none
-const jar = (kind, n, label = '') => `<svg class="jar" viewBox="0 0 180 178" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><ellipse cx="90" cy="170" rx="58" ry="6" fill="#0002"/><path d="M49 38h82c0 9 17 13 17 32v82c0 11-7 17-18 17H50c-11 0-18-6-18-17V70c0-19 17-23 17-32z" class="glass"/>${SPOTS.slice(0, Math.max(0, Math.min(18, n))).map(([x, y], i) => (kind === 'money' ? coin : kind === 'stars' ? star : badge)(x, y, i)).join('')}<path d="M49 38h82c0 9 17 13 17 32v82c0 11-7 17-18 17H50c-11 0-18-6-18-17V70c0-19 17-23 17-32z" class="rim"/><path d="M42 76c1-8 6-11 10-14M42 88v22" class="shine"/><rect x="43" y="14" width="94" height="24" rx="6" class="lid"/><path d="M52 19v14M63 19v14M74 19v14M85 19v14M96 19v14M107 19v14M118 19v14M129 19v14" class="rib"/></svg>`;
-const level = (kind, v) => !v ? 0 : kind === 'money' ? Math.min(18, Math.ceil(v / 100)) : Math.min(18, v);
-self.Art = { PICS, COLORS, face, jar, level };
+// The family house. Its windows light up one by one as chores are approved. n: how many are lit, 0 to 12
+const WIN = [[44, 128], [118, 128], [44, 100], [69, 100], [94, 100], [119, 100], [44, 72], [69, 72], [94, 72], [119, 72]];
+const pane = (x, y, on) => `<g class="${on ? 'lit' : 'dim'}"><rect x="${x}" y="${y}" width="17" height="19" rx="2.500"/><path d="M${x + 8.5} ${y}v19M${x} ${y + 9.5}h17"/></g>`;
+const house = (n, label = '') => `<svg class="house" viewBox="0 0 180 178" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><ellipse cx="90" cy="167" rx="80" ry="7" class="lawn"/><rect x="122" y="18" width="18" height="38" rx="2" class="chimney"/><rect x="119" y="14" width="24" height="8" rx="2" class="cap"/><path d="M34 64h112v102H34z" class="wall"/><path d="M34 64h112v7H34z" fill="#0002"/><path d="M90 12L18 66c-2 1.500-1 5 2 5h140c3 0 4-3.500 2-5z" class="roof"/><path d="M90 12L18 66c-2 1.500-1 5 2 5h8L90 24z" fill="#fff3"/>${WIN.map(([x, y], i) => pane(x, y, i + 1 < n || i + 1 === n)).join('')}<g class="${n > 10 ? 'lit' : 'dim'}"><circle cx="90" cy="48" r="9"/><path d="M90 39v18M81 48h18"/></g><path d="M77 166v-33a4 4 0 0 1 4-4h18a4 4 0 0 1 4 4v33z" class="door ${n > 11 ? 'open' : ''}"/><circle cx="98" cy="149" r="2" fill="#f7c63f"/><path d="M71 166h38v4H71z" fill="#8c979e"/><g class="bush"><circle cx="24" cy="156" r="11"/><circle cx="36" cy="160" r="8"/><circle cx="156" cy="156" r="11"/><circle cx="144" cy="160" r="8"/></g></svg>`;
+const level = (kind, v) => !v ? 0 : Math.min(12, kind === 'money' ? Math.ceil(v / 100) : v);
+self.Art = { PICS, COLORS, face, house, level };
 }

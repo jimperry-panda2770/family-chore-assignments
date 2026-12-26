@@ -2,9 +2,9 @@
 
 Chores and rewards for a family, on one shared phone or tablet. Children tap their picture and mark chores done. A parent approves them behind a PIN.
 
-It was first published as Chore Jar. `chore-jar` stays in the address, the saved data and the backups, so nothing saved is lost.
+It was first published as Chore Jar. `chore-jar` stays inside the saved data and the backups, so nothing saved is lost.
 
-**App:** https://jimperry-panda2770.github.io/chore-jar/
+**App:** https://jimperry-panda2770.github.io/family-chore-assignments/
 
 Everything the family enters stays on the device. There is no sign-up, no online database, no ads and no tracking.
 
@@ -21,7 +21,7 @@ If `version.js` is not changed, phones keep the old copy.
 | --- | --- |
 | `app.js` | The screens |
 | `data.js` | What is saved, the rules for chores and pay, the PIN check, backups, deleting and clearing |
-| `art.js` | The jar and the children's pictures |
+| `art.js` | The family house and the children's pictures |
 | `kit.js`, `kit.css` | Parts shared with our other apps, changed here so feedback carries no phone number or ID and read aloud uses only voices on the device |
 | `theme.js`, `styles.css` | Colors, text sizes and layout |
 | `version.js` | Version number, notes and addresses |
