@@ -12,6 +12,8 @@ const fresh = () => ({ v: 1, made: today(), parent: null, set: { kind: 'money', 
 const S = (x, n = 60) => typeof x === 'string' ? x.slice(0, n) : '', N = (x, max = 9999999) => Number.isFinite(x) ? Math.min(max, Math.max(0, x)) : 0, I = (x, max) => Math.round(N(x, max));
 const okId = x => /^[A-Za-z0-9-]{1,60}$/.test(x) ? x : '', D8 = x => /^\d{4}-\d\d-\d\d$/.test(x) && !isNaN(at(x)) ? x : '', L = x => Array.isArray(x) ? x : [], one = (x, set, or) => set.includes(x) ? x : or;
 const pass = x => x && typeof x === 'object' && x.salt && x.hash ? { salt: S(x.salt, 60), hash: S(x.hash, 60), iter: I(x.iter, 2e6) } : null;
+const WAYS = ['Cash', 'Deposited', 'Gift card', 'Other'];
+const parts = x => { const o = {}; if (x && typeof x === 'object') for (const w of WAYS) if (I(x[w])) o[w] = I(x[w]); return Object.keys(o).length > 1 ? o : null; }; // a payment made in more than one way
 const steps = x => { const seen = new Set(); return L(x).map(s => ({ text: S(s?.text, 100), done: s?.done === true, again: s?.again === true && s?.done !== true })).filter(s => s.text && !seen.has(s.text) && seen.add(s.text)).slice(0, 20); };
 const pay = x => ({ u: one(x?.u, ['flat', 'hour', 'stars', 'none'], 'none'), a: I(x?.a), h: N(x?.h, 24) });
 function clean(d) {
@@ -23,7 +25,7 @@ function clean(d) {
   o.chores = L(d.chores).map(c => ({ id: okId(c?.id), name: S(c?.name, 50), pay: pay(c?.pay), extra: !!c?.extra, steps: Steps.clean(L(c?.steps).map(t => S(t, 100))) })).filter(c => c.id && c.name);
   o.plans = L(d.plans).map(p => ({ id: okId(p?.id), chore: okId(p?.chore), kids: L(p?.kids).filter(kid), start: D8(p?.start), every: one(p?.every, [0, 1, 7, 14], 0), until: D8(p?.until), skip: L(p?.skip).map(x => S(x, 80)) })).filter(p => p.id && p.start && p.kids.length && o.chores.some(c => c.id === p.chore));
   o.items = L(d.items).map(i => ({ id: okId(i?.id), kid: okId(i?.kid), chore: okId(i?.chore), name: S(i?.name, 50), date: D8(i?.date), status: one(i?.status, ['wait', 'ask', 'ok', 'no', 'paid'], 'wait'), pay: pay(i?.pay), h: Number.isFinite(i?.h) ? N(i.h, 24) : null, plan: okId(i?.plan), note: S(i?.note, 300), q: S(i?.q, 300), why: S(i?.why, 300), done: D8(i?.done), paid: okId(i?.paid), steps: steps(i?.steps) })).filter(i => i.id && i.date && kid(i.kid));
-  o.pays = L(d.pays).map(p => ({ id: okId(p?.id), kid: okId(p?.kid), date: D8(p?.date), amount: I(p?.amount), how: S(p?.how, 20), note: S(p?.note, 200), seen: !!p?.seen })).filter(p => p.id && p.date && kid(p.kid));
+  o.pays = L(d.pays).map(p => ({ id: okId(p?.id), kid: okId(p?.kid), date: D8(p?.date), amount: I(p?.amount), how: S(p?.how, 20), parts: parts(p?.parts), note: S(p?.note, 200), seen: !!p?.seen })).filter(p => p.id && p.date && kid(p.kid));
   o.treats = L(d.treats).map(t => ({ id: okId(t?.id), name: S(t?.name, 50), price: I(t?.price, 9999) })).filter(t => t.id && t.name);
   o.trades = L(d.trades).map(t => ({ id: okId(t?.id), kid: okId(t?.kid), name: S(t?.name, 50), price: I(t?.price, 9999), status: one(t?.status, ['wait', 'ok', 'no'], 'wait'), date: D8(t?.date) })).filter(t => t.id && t.date && kid(t.kid));
   o.goals = L(d.goals).map(g => ({ id: okId(g?.id), kid: okId(g?.kid), name: S(g?.name, 50), u: one(g?.u, ['money', 'stars'], 'money'), target: I(g?.target), saved: I(g?.saved) })).filter(g => g.id && g.target && kid(g.kid));
@@ -83,7 +85,7 @@ const doneIt = i => put(i, { status: 'wait', done: today() });
 const approve = i => put(i, { status: 'ok', pay: live(i), done: i.done || today() });
 const owedItems = kid => D.items.filter(i => i.kid === kid && i.status === 'ok' && cents(i) > 0), owed = kid => owedItems(kid).reduce((a, i) => a + cents(i), 0);
 const starsOf = kid => (kidOf(kid)?.base || 0) + D.items.filter(i => i.kid === kid && i.status === 'ok').reduce((a, i) => a + stars(i), 0) - D.trades.filter(t => t.kid === kid && t.status !== 'no').reduce((a, t) => a + t.price, 0);
-function payAll(kid, how, note, date) { const list = owedItems(kid), amount = owed(kid); if (!amount) return null; const p = { id: id(), kid, date, amount, how, note, seen: false }; D.pays.push(p); list.forEach(i => { i.status = 'paid'; i.paid = p.id; }); return p; }
+function payAll(kid, how, note, date, parts = null) { const list = owedItems(kid), amount = owed(kid); if (!amount) return null; const p = { id: id(), kid, date, amount, how, parts, note, seen: false }; D.pays.push(p); list.forEach(i => { i.status = 'paid'; i.paid = p.id; }); return p; }
 function unpay(x) { D.items.forEach(i => { if (i.paid === x) { i.status = 'ok'; i.paid = ''; } }); D.pays = D.pays.filter(p => p.id !== x); }
 const stopPlan = (p, from) => { if (from <= p.start) D.plans = D.plans.filter(x => x !== p); else p.until = plus(from, -1); };
 const dropChore = x => { D.plans = D.plans.filter(p => p.chore !== x); D.items.forEach(i => { if (i.chore === x) { if (i.status === 'wait' || i.status === 'ask') i.pay = live(i); i.chore = ''; } }); D.chores = D.chores.filter(c => c.id !== x); };
@@ -107,5 +109,5 @@ function tidy() {
   if (gone) save(); return gone;
 }
 
-self.Data = { get D() { return D; }, set D(x) { D = x; }, fresh, clean, load, save, eraseAll, lock, fits, tryIt, waitLeft, newRecovery, plainCode, seal, unseal, id, today, plus, gap, iso, at, monthsBack, kidOf, choreOf, rate, live, cents, stars, onDay, find, put, check, undo, doneIt, approve, owed, owedItems, starsOf, payAll, unpay, stopPlan, dropChore, dropKid, tidy };
+self.Data = { WAYS, get D() { return D; }, set D(x) { D = x; }, fresh, clean, load, save, eraseAll, lock, fits, tryIt, waitLeft, newRecovery, plainCode, seal, unseal, id, today, plus, gap, iso, at, monthsBack, kidOf, choreOf, rate, live, cents, stars, onDay, find, put, check, undo, doneIt, approve, owed, owedItems, starsOf, payAll, unpay, stopPlan, dropChore, dropKid, tidy };
 }
