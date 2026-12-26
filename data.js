@@ -6,12 +6,13 @@ const iso = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())
 const today = () => iso(new Date()), plus = (s, n) => { const d = at(s); d.setDate(d.getDate() + n); return iso(d); }, gap = (a, b) => Math.round((at(b) - at(a)) / DAY);
 const monthsBack = n => { const d = new Date(), day = d.getDate(); d.setHours(12); d.setDate(1); d.setMonth(d.getMonth() - n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return iso(d); };
 const id = () => crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
-const fresh = () => ({ v: 1, made: today(), parent: null, set: { kind: 'money', sign: '$', keep: 12, sound: true, backup: '', ask: '' }, kids: [], chores: [], plans: [], items: [], pays: [], treats: [], trades: [], goals: [], totals: {} });
+const fresh = () => ({ v: 1, made: today(), parent: null, set: { kind: 'money', sign: '$', keep: 12, sound: true, backup: '', ask: '' }, kids: [], chores: [], plans: [], items: [], pays: [], treats: [], trades: [], goals: [], totals: {}, ticks: {} });
 
 /* ---------- Checking: a backup file or damaged data can never bring in anything but these fields ---------- */
 const S = (x, n = 60) => typeof x === 'string' ? x.slice(0, n) : '', N = (x, max = 9999999) => Number.isFinite(x) ? Math.min(max, Math.max(0, x)) : 0, I = (x, max) => Math.round(N(x, max));
 const okId = x => /^[A-Za-z0-9-]{1,60}$/.test(x) ? x : '', D8 = x => /^\d{4}-\d\d-\d\d$/.test(x) && !isNaN(at(x)) ? x : '', L = x => Array.isArray(x) ? x : [], one = (x, set, or) => set.includes(x) ? x : or;
 const pass = x => x && typeof x === 'object' && x.salt && x.hash ? { salt: S(x.salt, 60), hash: S(x.hash, 60), iter: I(x.iter, 2e6) } : null;
+const steps = x => { const seen = new Set(); return L(x).map(s => ({ text: S(s?.text, 100), done: s?.done === true, again: s?.again === true && s?.done !== true })).filter(s => s.text && !seen.has(s.text) && seen.add(s.text)).slice(0, 20); };
 const pay = x => ({ u: one(x?.u, ['flat', 'hour', 'stars', 'none'], 'none'), a: I(x?.a), h: N(x?.h, 24) });
 function clean(d) {
   if (!d || typeof d !== 'object' || d.v !== 1) return null; const o = fresh(); o.made = D8(d.made) || o.made;
@@ -19,14 +20,15 @@ function clean(d) {
   const s = d.set || {}; o.set = { kind: one(s.kind, ['money', 'stars', 'none'], 'money'), sign: one(s.sign, ['$', '£', '€', '¥', '₹', 'kr', 'R$'], '$'), keep: one(s.keep, [3, 6, 12], 12), sound: s.sound !== false, backup: D8(s.backup), ask: D8(s.ask) };
   o.kids = L(d.kids).map(k => ({ id: okId(k?.id), name: S(k?.name, 24), color: I(k?.color, 7), pic: I(k?.pic, 11), code: pass(k?.code), tries: I(k?.tries, 99), until: N(k?.until, 9e15), base: Number.isFinite(k?.base) ? Math.round(k.base) : 0, toured: !!k?.toured })).filter(k => k.id && k.name);
   const kid = x => o.kids.some(k => k.id === x);
-  o.chores = L(d.chores).map(c => ({ id: okId(c?.id), name: S(c?.name, 50), pay: pay(c?.pay), extra: !!c?.extra })).filter(c => c.id && c.name);
+  o.chores = L(d.chores).map(c => ({ id: okId(c?.id), name: S(c?.name, 50), pay: pay(c?.pay), extra: !!c?.extra, steps: Steps.clean(L(c?.steps).map(t => S(t, 100))) })).filter(c => c.id && c.name);
   o.plans = L(d.plans).map(p => ({ id: okId(p?.id), chore: okId(p?.chore), kids: L(p?.kids).filter(kid), start: D8(p?.start), every: one(p?.every, [0, 1, 7, 14], 0), until: D8(p?.until), skip: L(p?.skip).map(x => S(x, 80)) })).filter(p => p.id && p.start && p.kids.length && o.chores.some(c => c.id === p.chore));
-  o.items = L(d.items).map(i => ({ id: okId(i?.id), kid: okId(i?.kid), chore: okId(i?.chore), name: S(i?.name, 50), date: D8(i?.date), status: one(i?.status, ['wait', 'ask', 'ok', 'no', 'paid'], 'wait'), pay: pay(i?.pay), h: Number.isFinite(i?.h) ? N(i.h, 24) : null, plan: okId(i?.plan), note: S(i?.note, 300), q: S(i?.q, 300), why: S(i?.why, 300), done: D8(i?.done), paid: okId(i?.paid) })).filter(i => i.id && i.date && kid(i.kid));
+  o.items = L(d.items).map(i => ({ id: okId(i?.id), kid: okId(i?.kid), chore: okId(i?.chore), name: S(i?.name, 50), date: D8(i?.date), status: one(i?.status, ['wait', 'ask', 'ok', 'no', 'paid'], 'wait'), pay: pay(i?.pay), h: Number.isFinite(i?.h) ? N(i.h, 24) : null, plan: okId(i?.plan), note: S(i?.note, 300), q: S(i?.q, 300), why: S(i?.why, 300), done: D8(i?.done), paid: okId(i?.paid), steps: steps(i?.steps) })).filter(i => i.id && i.date && kid(i.kid));
   o.pays = L(d.pays).map(p => ({ id: okId(p?.id), kid: okId(p?.kid), date: D8(p?.date), amount: I(p?.amount), how: S(p?.how, 20), note: S(p?.note, 200), seen: !!p?.seen })).filter(p => p.id && p.date && kid(p.kid));
   o.treats = L(d.treats).map(t => ({ id: okId(t?.id), name: S(t?.name, 50), price: I(t?.price, 9999) })).filter(t => t.id && t.name);
   o.trades = L(d.trades).map(t => ({ id: okId(t?.id), kid: okId(t?.kid), name: S(t?.name, 50), price: I(t?.price, 9999), status: one(t?.status, ['wait', 'ok', 'no'], 'wait'), date: D8(t?.date) })).filter(t => t.id && t.date && kid(t.kid));
   o.goals = L(d.goals).map(g => ({ id: okId(g?.id), kid: okId(g?.kid), name: S(g?.name, 50), u: one(g?.u, ['money', 'stars'], 'money'), target: I(g?.target), saved: I(g?.saved) })).filter(g => g.id && g.target && kid(g.kid));
   for (const [k, t] of Object.entries(d.totals || {})) { const [a, m] = k.split('|'); if (kid(a) && /^\d{4}-\d\d$/.test(m)) o.totals[k] = { n: I(t?.n), c: I(t?.c), s: I(t?.s) }; }
+  for (const [k, t] of Object.entries(d.ticks || {})) { const [p, a, day] = k.split('~'); if (kid(a) && D8(day) && o.plans.some(x => x.id === p)) { const l = L(t).map(x => S(x, 100)).filter(Boolean).slice(0, 20); if (l.length) o.ticks[k] = l; } }
   return o;
 }
 let D = fresh();
@@ -70,10 +72,13 @@ const cents = i => { if (i.status === 'no') return 0; const p = live(i); return 
 const due = (p, kid, d) => p.kids.includes(kid) && p.start <= d && (!p.until || d <= p.until) && (p.every ? gap(p.start, d) % p.every === 0 : p.start === d) && !p.skip.includes(d + '|' + kid);
 function onDay(kid, d) { // every chore of one child on one day
   const real = D.items.filter(i => i.kid === kid && i.date === d), did = new Set(real.map(i => i.plan).filter(Boolean));
-  return D.plans.filter(p => !did.has(p.id) && due(p, kid, d)).map(p => { const c = choreOf(p.chore); return { id: `${p.id}~${kid}~${d}`, kid, chore: c.id, name: c.name, date: d, status: 'todo', plan: p.id, pay: rate(c), h: null, note: '', q: '', why: '' }; }).concat(real);
+  return D.plans.filter(p => !did.has(p.id) && due(p, kid, d)).map(p => { const c = choreOf(p.chore), key = `${p.id}~${kid}~${d}`; return { id: key, steps: Steps.tick(Steps.fresh(c.steps), D.ticks[key] || []), kid, chore: c.id, name: c.name, date: d, status: 'todo', plan: p.id, pay: rate(c), h: null, note: '', q: '', why: '' }; }).concat(real);
 }
 const find = x => { if (!x.includes('~')) return D.items.find(i => i.id === x); const [, kid, d] = x.split('~'); return onDay(kid, d).find(i => i.id === x); };
-function put(i, more) { const n = { ...i, ...more }; if (String(n.id).includes('~')) { n.id = id(); D.items.push(n); } else Object.assign(D.items.find(x => x.id === n.id), n); return n; }
+function put(i, more) { const n = { ...i, ...more }; if (String(n.id).includes('~')) { delete D.ticks[n.id]; n.id = id(); D.items.push(n); } else Object.assign(D.items.find(x => x.id === n.id), n); return n; }
+// Steps checked off before a chore is done are kept by day. Once it's done, they belong to the chore's own record.
+function check(i, ticked) { if (String(i.id).includes('~')) { if (ticked.length) D.ticks[i.id] = ticked; else delete D.ticks[i.id]; } else put(i, { steps: Steps.tick(i.steps, ticked) }); }
+function undo(i) { D.items = D.items.filter(x => x.id !== i.id); const l = i.steps.filter(s => s.done).map(s => s.text); if (i.plan && l.length) D.ticks[`${i.plan}~${i.kid}~${i.date}`] = l; }
 const doneIt = i => put(i, { status: 'wait', done: today() });
 const approve = i => put(i, { status: 'ok', pay: live(i), done: i.done || today() });
 const owedItems = kid => D.items.filter(i => i.kid === kid && i.status === 'ok' && cents(i) > 0), owed = kid => owedItems(kid).reduce((a, i) => a + cents(i), 0);
@@ -85,7 +90,7 @@ const dropChore = x => { D.plans = D.plans.filter(p => p.chore !== x); D.items.f
 function dropKid(x) { // leaves no trace of the child in this app
   for (const k of ['items', 'pays', 'trades', 'goals']) D[k] = D[k].filter(i => i.kid !== x);
   D.plans.forEach(p => { p.kids = p.kids.filter(k => k !== x); p.skip = p.skip.filter(s => !s.endsWith('|' + x)); }); D.plans = D.plans.filter(p => p.kids.length);
-  for (const k of Object.keys(D.totals)) if (k.startsWith(x + '|')) delete D.totals[k]; D.kids = D.kids.filter(k => k.id !== x);
+  for (const k of Object.keys(D.totals)) if (k.startsWith(x + '|')) delete D.totals[k]; for (const k of Object.keys(D.ticks)) if (k.split('~')[1] === x) delete D.ticks[k]; D.kids = D.kids.filter(k => k.id !== x);
 }
 
 /* ---------- Clearing: finished details go after the time the parent chose. Unpaid work and work in review never do ---------- */
@@ -98,8 +103,9 @@ function tidy() {
   }
   for (const t of D.trades.filter(t => t.date < cut && t.status !== 'wait')) { if (t.status === 'ok') kidOf(t.kid).base -= t.price; D.trades = D.trades.filter(x => x !== t); gone++; }
   const n = D.plans.length; D.plans = D.plans.filter(p => (p.until || (p.every ? '9999' : p.start)) >= cut); D.plans.forEach(p => { p.skip = p.skip.filter(s => s.slice(0, 10) >= cut); }); gone += n - D.plans.length;
+  for (const k of Object.keys(D.ticks)) if (k.split('~')[2] < plus(today(), -31) || !find(k)) { delete D.ticks[k]; gone++; }
   if (gone) save(); return gone;
 }
 
-self.Data = { get D() { return D; }, set D(x) { D = x; }, fresh, clean, load, save, eraseAll, lock, fits, tryIt, waitLeft, newRecovery, plainCode, seal, unseal, id, today, plus, gap, iso, at, monthsBack, kidOf, choreOf, rate, live, cents, stars, onDay, find, put, doneIt, approve, owed, owedItems, starsOf, payAll, unpay, stopPlan, dropChore, dropKid, tidy };
+self.Data = { get D() { return D; }, set D(x) { D = x; }, fresh, clean, load, save, eraseAll, lock, fits, tryIt, waitLeft, newRecovery, plainCode, seal, unseal, id, today, plus, gap, iso, at, monthsBack, kidOf, choreOf, rate, live, cents, stars, onDay, find, put, check, undo, doneIt, approve, owed, owedItems, starsOf, payAll, unpay, stopPlan, dropChore, dropKid, tidy };
 }

@@ -21,6 +21,7 @@ If `version.js` is not changed, phones keep the old copy.
 | --- | --- |
 | `app.js` | The screens |
 | `data.js` | What is saved, the rules for chores and pay, the PIN check, backups, deleting and clearing |
+| `steps.js` | Steps for chores: the starter lists, the editor and the checklist. The same file is in Chore Pay |
 | `art.js` | The family house and the children's pictures |
 | `kit.js`, `kit.css` | Parts shared with our other apps, changed here so feedback carries no phone number or ID and read aloud uses only voices on the device |
 | `theme.js`, `styles.css` | Colors, text sizes and layout |
