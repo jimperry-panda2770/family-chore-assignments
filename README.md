@@ -24,6 +24,7 @@ If `version.js` is not changed, phones keep the old copy.
 | `steps.js` | Steps for chores: the starter lists, the editor and the checklist. The same file is in Chore Pay |
 | `art.js` | The family house and the children's pictures |
 | `kit.js`, `kit.css` | Parts shared with our other apps, changed here so feedback carries no phone number or ID and read aloud uses only voices on the device |
+| `vote.js`, `vote.css` | Vote on ideas. The list comes from the App Feedback script. The same in every app that has it |
 | `theme.js`, `styles.css` | Colors, text sizes and layout |
 | `version.js` | Version number, notes and addresses |
 | `privacy.html` | The privacy page |
