@@ -4,14 +4,19 @@ self.APP = {
   // The id is never shown. It names the saved data, so changing it would lose what families have saved.
   id: 'chore-jar',
   name: 'Family Chore Assignments',
-  version: '1.4.0',
+  version: '1.5.0',
   url: 'https://jimperry-panda2770.github.io/family-chore-assignments/',
-  // The address that receives feedback. Only the parent area can send any. It can only add feedback, never show it.
+  // The address that receives feedback. Only the parent area can send any. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   careful: 'Please leave out children\u2019s names.',
   invite: 'Family Chore Assignments keeps track of chores and rewards on one shared phone. No sign-up, no ads.',
   thanks: 'Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
+    { version: '1.5.0', date: 'December 30, 2026', main: 'Vote on what comes next.', items: [
+      'Vote on ideas, under More in the parent area: give a thumbs up or a thumbs down to ideas for the app. You have only a few thumbs up, so pick the ones you want most.',
+      'The same screen shows what’s planned and what’s already here. The list can change every Sunday.',
+      'Votes send your thumbs and a random number that’s used only for voting, so each phone counts once. Feedback still has no number.'
+    ] },
     { version: '1.4.0', date: 'December 29, 2026', main: 'Feedback has a plain Comment choice.', items: [
       'Under Feedback, choose Comment when it isn’t an idea, a problem or a question.'
     ] },
