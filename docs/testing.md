@@ -43,8 +43,8 @@ A new screen that shows words from people, files or a service belongs in `inject
 
 The tests name these. All are in `layout.spec.js`.
 
-- **With the largest words on a phone,** a button in a sheet whose words need two lines is cut off at the bottom, such as "Use my recovery code". Theme names run past their tiles, and Calendar runs a little past its place in the bottom row.
-- **On the smallest phones,** 320 by 568, with the largest words, the payment surprise is wider than the screen.
+- **With the largest words on a phone,** a button in a sheet whose words need two lines is cut off at the bottom, such as "Use my recovery code". Theme names run past their tiles, and Calendar runs a little past its place in the bottom row. On the smallest phones with wide letters, Approved also runs past the edge of the calendar's list.
+- **On the smallest phones,** 320 by 568, with the largest words, the payment surprise is wider than the screen. With wide letters, Standard also runs past its button in Appearance, with any text size.
 - **Some things to tap are small.** Headings that open are 43 pixels tall, the colors for a child are 39 across, and the button that chooses a backup file is 24 tall. Our rule is 44.
 
 One more was found by reading the code, and no test names it yet: **if only the parent's PIN record is damaged,** the app shows the first setup, and finishing it replaces the family that is still saved. The app never saves one like that by itself. `start()` in `app.js` decides this.
