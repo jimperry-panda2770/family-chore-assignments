@@ -7,6 +7,18 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.5.0 were copied from `version.js` when this file was started.
 
+## [1.5.1] - 2026-12-31
+
+### Fixed
+- When only the parent's PIN record was damaged, the app showed the first setup, and finishing it replaced the family. Now it asks for the recovery code. If that is damaged too, a new PIN can be chosen. Nothing else changes.
+- Buttons in a sheet that need more than one line grow with their words.
+- With the largest words, themes are two in a row, and Calendar fits the row at the bottom.
+- At 320 pixels wide, the payment surprise and the text sizes fit.
+- Headings that open, a child's colors and the button that chooses a backup file are at least 44 pixels tall.
+
+### Saved data
+- No change to what is stored.
+
 ## [1.5.0] - 2026-12-30
 
 ### Changed

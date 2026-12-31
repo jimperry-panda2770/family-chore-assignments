@@ -39,7 +39,7 @@ Everything is on this device. There are no accounts. **Only a backup file surviv
 2. Teach `fresh()` and `clean()` the new part. Keep reading the old one.
 3. Compare every child's pay and stars afterward.
 
-If the information can't be read at all, it stays where it is, and the person can bring back a backup or start over.
+If the information can't be read at all, it stays where it is, and the person can bring back a backup or start over. If only the PIN record is damaged, the app asks for the recovery code, and keeps the family.
 
 ## The PIN
 
