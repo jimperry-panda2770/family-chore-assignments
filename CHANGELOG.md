@@ -1,0 +1,72 @@
+# Changelog
+
+What changed in each version, for developers. People using the app see the notes in `version.js` instead.
+The newest version is first, and must match `version` in `version.js`. The checks fail if it doesn't.
+
+Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
+
+Versions up to 1.5.0 were copied from `version.js` when this file was started.
+
+## [1.5.0] - 2026-12-30
+
+### Changed
+- Vote on ideas, under More in the parent area: give a thumbs up or a thumbs down to ideas for the app. You have only a few thumbs up, so pick the ones you want most.
+- The same screen shows what’s planned and what’s already here. The list can change every Sunday.
+- Votes send your thumbs and a random number that’s used only for voting, so each phone counts once. Feedback still has no number.
+- For developers: rules, automatic checks and tests. No file that people download changed for this.
+
+## [1.4.0] - 2026-12-29
+
+### Changed
+- Under Feedback, choose Comment when it isn’t an idea, a problem or a question.
+
+## [1.3.0] - 2026-12-26
+
+### Changed
+- Changing a PIN, backups and feedback show a message until they’re finished.
+- A message covers the screen until it’s finished, so an extra tap can’t do anything by mistake. Then it tells you what happened.
+
+## [1.2.0] - 2026-12-26
+
+### Changed
+- When you mark a child paid, choose More than one way and enter each amount. The app checks that they add up.
+- It stays one payment. Past payments, reports and your child’s surprise show each part.
+
+## [1.1.0] - 2026-12-26
+
+### Changed
+- Give each chore its own steps. Open Set up, then Chores, and pick one.
+- Suggest steps fills in a starter list for common chores. Change anything you like.
+- Children check off steps as they go, and their checks are saved.
+- Review shows which steps were done. Ask can send back just the steps to do again.
+- A chore can still be marked done if some steps aren’t checked.
+
+## [1.0.3] - 2026-12-26
+
+### Changed
+- More of our apps is now its own choice under More, in the parent area. It opens the list of all our apps.
+- Credits is now called About this app. It still shows who made it.
+
+## [1.0.2] - 2026-12-26
+
+### Changed
+- A house takes the place of the jar. Its windows light up as chores are approved.
+- The app has a new icon to match.
+- The app has a new web address. If it was already on your Home Screen, install it again from the new address.
+- The update message no longer covers the buttons at the top.
+
+## [1.0.1] - 2026-12-26
+
+### Changed
+- Chore Jar is now called Family Chore Assignments, because another app already uses the old name.
+- Nothing else changed. Everything you saved is still here.
+
+## [1.0.0] - 2026-12-26
+
+### Changed
+- Children tap their own picture and mark chores done. A parent approves them behind a PIN.
+- Rewards can be money, stars or neither.
+- A calendar, payments, treats to trade stars for, saving goals and reports to print.
+- Everything stays on this device. There is no sign-up, no ads and no tracking.
+- Backups are locked with a password you choose.
+- Six themes, four text sizes, high contrast and read aloud.

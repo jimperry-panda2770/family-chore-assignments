@@ -8,12 +8,11 @@ It was first published as Chore Jar. `chore-jar` stays inside the saved data and
 
 Everything the family enters stays on the device. There is no sign-up, no online database, no ads and no tracking.
 
-## Publishing an update
+## Changing the app
 
-1. Open `version.js`. Raise the version number and add a note at the top of the list.
-2. Upload every changed file **together with `version.js`** in one commit to **main**. Start the commit title with the version.
+`main` is what people use, so nothing goes there directly. Each change gets its own branch and pull request, and merging publishes it. When a file people download changes, raise the version in `version.js` and `CHANGELOG.md`, or phones keep the old copy.
 
-If `version.js` is not changed, phones keep the old copy.
+`npm ci`, then `npm run checks` for the quick checks, or `npm test` for everything. [docs/testing.md](docs/testing.md) explains them, and [docs/how-it-works.md](docs/how-it-works.md) says what is saved and what is sent.
 
 ## Files
 
@@ -29,6 +28,7 @@ If `version.js` is not changed, phones keep the old copy.
 | `version.js` | Version number, notes and addresses |
 | `privacy.html` | The privacy page |
 | `sw.js` | Works without a signal, and updates |
+| `CLAUDE.md`, `.claude/`, `.github/`, `docs/`, `scripts/`, `tests/` | Rules, checks, tests and guides. Never downloaded by people |
 
 ## Rules to keep
 
