@@ -20,7 +20,7 @@ test('sent votes are remembered, and can be changed', async ({ page, site }) => 
 });
 
 test('without a signal, votes wait and only the newest are sent', async ({ page, site, errors }) => {
-  let signal = true; const got = await answer(page, INBOX, () => (signal ? ideas() : 'offline')); await site.open(page, data()); await openVote(page); signal = false; await thumb(page, 'A louder chime', 'Thumbs up').click(); await sendIt(page); await expect(finished(page)).toContainText('Your votes will be sent later'); expect(await box(page, 'votes.wait')).toEqual({ a: 'up' });
+  let signal = true; const got = await answer(page, INBOX, () => (signal ? ideas() : 'offline')); await site.open(page, data()); await openVote(page); await expect(thumb(page, 'A louder chime', 'Thumbs up')).toBeVisible(); signal = false; await thumb(page, 'A louder chime', 'Thumbs up').click(); await sendIt(page); await expect(finished(page)).toContainText('Your votes will be sent later'); expect(await box(page, 'votes.wait')).toEqual({ a: 'up' });
   await page.reload(); await openVote(page); await expect(sheet(page)).toContainText('this is the last list this phone saw'); await thumb(page, 'More pictures', 'Thumbs down').click(); await sendIt(page); await expect(finished(page)).toContainText('sent later'); const before = votes(got).length;
   signal = true; await page.reload(); await expect.poll(() => box(page, 'votes.wait')).toBeNull(); expect(votes(got)).toHaveLength(before + 1); expect(votes(got).at(-1).votes).toEqual({ a: 'up', c: 'down' }); errors.length = 0;
 });

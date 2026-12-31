@@ -7,6 +7,17 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.5.0 were copied from `version.js` when this file was started.
 
+## [1.6.1] - 2026-12-31
+
+### Fixed
+- The warning about damaged data stays after leaving the app and coming back. Before, it turned into an empty Who's here.
+
+### Changed
+- That screen has the usual top row, with Feedback and Help. An update can be installed while it shows, because it may be the fix.
+
+### Saved data
+- Nothing changed.
+
 ## [1.6.0] - 2026-12-31
 
 ### Added
