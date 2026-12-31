@@ -51,10 +51,18 @@ Backups are locked with the parent's own password (AES-GCM, with a key from 600,
 
 | To | When | What is sent |
 | --- | --- | --- |
-| The App Feedback script (Google) | When a parent presses Send | Stars, kind, comment, the version and random numbers that are used once. Nothing about the family |
+| The App Feedback script (Google) | When someone presses Send, a child too | Stars, kind, comment, the version and random numbers that are used once. Which screen and look, unless that is unticked. A covered picture of the screen, only if its box is ticked. Nothing about the family |
 | The App Feedback script (Google) | When a parent opens or sends Vote on ideas | To open it, only the app's name. To vote, the thumbs and a random number that is used only for votes |
 
 The tests check each of these. A new address needs Jim's approval, and goes in both `hosts` in `scripts/app-facts.js` and the policy in `index.html`. `privacy.html` and Help have to say so too.
+
+### The picture for feedback
+
+Everything is covered unless it's marked `data-safe`. In `app.js`, `FIXED` lists the headings and buttons that never change. A button or heading that isn't in it is covered, so a new one is safe by default. **Never add anything a family typed.** The recovery code is marked `data-private`. `tests/browser/standards.spec.js` opens every screen with made-up names, chores and amounts, and fails if one is painted. `APP.context` uses the same list to name a screen.
+
+## The phone's Back button
+
+`depth()` says how deep a screen is, and `goBack()` goes one step back: from another tab to the first one, from there to Who's here, which locks the parent area. On Who's here it needs a second press. The kit closes pop-ups, and asks before something typed is lost. PIN and code forms are marked `data-saved`, so it doesn't ask there.
 
 ## Offline use and updates
 
@@ -64,8 +72,8 @@ Any change to a file people download needs a higher version. Otherwise it never 
 
 ## How it differs from the template
 
-- **It still has its older `kit.js` and `kit.css`.** `olderKit` in `scripts/app-facts.js` says so, and `npm run check:kit` allows it. `working.js`, `vote.js` and their styles are already the shared ones, and are compared.
-- Its kit was changed so feedback has no number for the phone, and read aloud uses only voices on the device. A move to the shared kit has to keep both.
+- It uses the shared kit since version 1.6.0. `lastingNumber: false` in `version.js` keeps feedback without a number for the phone.
+- It has its own Appearance screen and `theme.js`, so `version.js` has no `looks`.
 - Its own saving code, in `data.js`, and no `saves.js`.
 - Its `id` isn't the name of its folder.
 - `steps.js` is the same file as in Chore Pay.

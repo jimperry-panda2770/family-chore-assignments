@@ -22,7 +22,8 @@ Everything the family enters stays on the device. There is no sign-up, no online
 | `data.js` | What is saved, the rules for chores and pay, the PIN check, backups, deleting and clearing |
 | `steps.js` | Steps for chores: the starter lists, the editor and the checklist. The same file is in Chore Pay |
 | `art.js` | The family house and the children's pictures |
-| `kit.js`, `kit.css` | Parts shared with our other apps, changed here so feedback carries no phone number or ID and read aloud uses only voices on the device |
+| `kit.js`, `kit.css` | The shared kit, the same in every app. Never edited here |
+| `working.js`, `back.js`, `snapshot.js` and their styles | Also the shared kit: messages while something is being saved, the phone's Back button, and the covered picture for feedback |
 | `vote.js`, `vote.css` | Vote on ideas. The list comes from the App Feedback script. The same in every app that has it |
 | `theme.js`, `styles.css` | Colors, text sizes and layout |
 | `version.js` | Version number, notes and addresses |
@@ -33,7 +34,8 @@ Everything the family enters stays on the device. There is no sign-up, no online
 ## Rules to keep
 
 - Nothing the family types may be sent anywhere. The security policy in `index.html` allows only this site and the feedback address.
-- Children can't reach feedback or links to other sites.
+- Children can send feedback. They can't reach voting, sharing or links to other sites.
+- Feedback carries no number for the phone, and its picture covers everything a family typed.
 - Never put real names or records in this repository.
 - A new version must open data saved by an older one. `clean()` in `data.js` checks everything that is loaded.
 
