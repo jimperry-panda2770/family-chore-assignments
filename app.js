@@ -67,7 +67,7 @@ async function sure(title, text, word, go) { sheetForm(title, `${text}${pin('p',
 
 /* ---------- Forgotten PIN ---------- */
 ACTIONS.forgot = () => open('Forgot your PIN?', `<p>Nobody else can reset it, because nothing about your family leaves this device.</p>${btn('userec', 'Use my recovery code', '', 'main')}${btn('restore', 'Bring back a backup')}${btn('erase0', 'Erase everything and start over', '', 'bad')}`);
-ACTIONS.userec = () => sheetForm('Recovery code', `<label class="field">The 16 letters and numbers you wrote down<input name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" required></label>`, 'Continue', async d => { const r = await Data.tryIt(D.parent, D.parent.rec, Data.plainCode(d.get('c'))); if (r !== 'yes') return r === 'wait' ? waitText(D.parent) : 'That code doesn’t match. Check each letter.'; newPin('Choose a new PIN', () => { role = 'parent'; tab = 'home'; draw(); }); });
+ACTIONS.userec = () => sheetForm('Recovery code', `<label class="field">The 16 letters and numbers you wrote down<input name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" required></label>`, 'Continue', async d => { const r = await Data.tryIt(D.parent, D.parent.rec, Data.plainCode(d.get('c'))); if (r !== 'yes') return r === 'wait' ? waitText(D.parent) : 'That code doesn’t match. Check each letter.'; newPin('Choose a new PIN', pinBack); });
 ACTIONS.erase0 = () => { sheetForm('Erase everything', `<p>This removes every child, chore, reward and setting from this device. It can’t be undone.</p><label class="field">Type ERASE to confirm<input name="w" autocomplete="off" autocapitalize="characters" required></label>`, 'Erase everything', d => d.get('w').trim().toUpperCase() !== 'ERASE' ? 'Type the word ERASE.' : wipe()); $('#f [type=submit]').className = 'btn bad'; };
 function wipe() { Data.eraseAll(); D = Data.D; role = null; close(); applyLook({}); start(); toast('Everything was erased.'); }
 const easy = p => /^(\d)\1+$/.test(p) || '0123456789'.includes(p) || '9876543210'.includes(p), badPin = (a, b) => !/^\d{6}$/.test(a) ? 'Use 6 numbers.' : easy(a) ? 'That’s too easy to guess. Try another.' : a !== b ? 'The two PINs don’t match.' : '';
@@ -274,7 +274,12 @@ Object.assign(ACTIONS, {
 /* ---------- First setup ---------- */
 const READY = [['Make the bed', 25, 1, 1, 1], ['Feed the pet', 25, 1, 1, 0], ['Set the table', 25, 1, 1, 1], ['Wash the dishes', 100, 3, 0, 1], ['Take out the trash', 100, 2, 7, 1], ['Tidy the bedroom', 100, 3, 7, 0], ['Vacuum a room', 200, 4, 7, 0], ['Fold the laundry', 200, 4, 7, 0], ['Mow the lawn', 1000, 10, 0, 0], ['Rake leaves', 500, 8, 0, 0]];
 const STEPS = 5;
+// Only the PIN is damaged, and the family is still here. The recovery code decides, if it's still good
+const lostPin = () => `${Art.house(0)}${titled('Your PIN needs to be set again')}<p>Its record on this device is damaged. Everything else your family saved is still here.</p>${D.parent?.rec ? btn('userec', 'Use my recovery code', '', 'main') : btn('pinagain', 'Choose a new PIN', '', 'main')}${btn('restore', 'Bring back a backup')}`;
+const pinBack = () => { W = null; role = 'parent'; tab = 'home'; touched = Date.now(); draw(); };
+ACTIONS.pinagain = () => { if (W?.lost && !D.parent?.pin && !D.parent?.rec) newPin('Choose a new PIN', pinBack); };
 function wizard() {
+  if (W.lost) return lostPin();
   const s = W.step, bar = s ? `<div class="steps" role="img" aria-label="Step ${s} of ${STEPS}">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= s ? 'on' : ''}"></i>`).join('')}</div>` : '', form = (html, word = 'Next', back = true) => `<form class="f" id="w">${html}${err}<button class="btn main" type="submit">${word}</button>${back ? btn('wback', 'Back') : ''}</form>`;
   return bar + [
     () => `${Art.house(9)}${titled('Family Chore Assignments')}<p>Chores and rewards for the whole family, on one shared phone or tablet.</p><ul class="list"><li class="card">Children tap their picture and mark chores done.</li><li class="card">You approve them, behind a PIN.</li><li class="card">Everything stays on this device. No sign-up, ads or tracking.</li></ul><p class="small soft">A parent should do this part. It takes about 2 minutes.</p>${btn('wgo', 'Set it up', '', 'main wide')}${btn('restore', 'Bring back a backup', '', 'wide')}`,
@@ -353,7 +358,7 @@ ACTIONS.looks = () => { const l = store.get('look') || {}; open('Appearance', `<
 function start() {
   const r = Data.load(); D = Data.D; W = null;
   if (r === 'damaged') { app.innerHTML = `<main class="setup">${Art.house(0)}<h1>Something is wrong with the saved data</h1><p>It’s still on this device, but the app can’t read it. You can bring back a backup, or start over.</p>${btn('restore', 'Bring back a backup', '', 'main')}${btn('erase0', 'Erase and start over', '', 'bad')}</main>`; return; }
-  if (r === 'new' || !D.parent?.pin) W = { step: 0, names: [], kind: 'money' }; else Data.tidy(); draw();
+  if (r === 'ok' && !D.parent?.pin && D.kids.length) W = { lost: true }; else if (r === 'new' || !D.parent?.pin) W = { step: 0, names: [], kind: 'money' }; else Data.tidy(); draw();
 }
 APP.busy = () => $('#ksheet').open || $('#party').open || !!W; let late = false; APP.waiting = () => { late = true; };
 const offerUpdate = () => { if (late && !APP.busy()) { late = false; Kit.banner(); } }; for (const d of ['#ksheet', '#party']) $(d).addEventListener('close', () => setTimeout(offerUpdate, 50));
