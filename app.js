@@ -33,9 +33,9 @@ setInterval(() => { if (role === null || document.hidden) return; const idle = D
 const outside = () => { grace = Date.now() + 12e4; }; // choosing a file, printing and sharing leave the app for a moment
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { away = Date.now(); if (parent() && Date.now() > grace) leave(true); return; }
-  if (role !== null && Date.now() - Math.max(touched, 0) > LIMIT()) leave(true); else if (shown !== today()) { Data.tidy(); if (!$('#ksheet').open) draw(); }
+  if (role !== null && Date.now() - Math.max(touched, 0) > LIMIT()) leave(true); else if (shown !== today() && !W) { Data.tidy(); if (!$('#ksheet').open) draw(); }
 });
-addEventListener('storage', e => { if (e.key === 'chore-jar.data') { Data.load(); D = Data.D; if (role && role !== 'parent' && !kid()) role = null; if (!$('#ksheet').open) draw(); } });
+addEventListener('storage', e => { if (e.key === 'chore-jar.data') { if (W?.damaged || W?.lost) return location.reload(); Data.load(); D = Data.D; if (role && role !== 'parent' && !kid()) role = null; if (!$('#ksheet').open) draw(); } });
 
 /* ---------- Drawing ---------- */
 const TABS = { parent: [['home', 'check', 'Review'], ['cal', 'cal', 'Calendar'], ['pay', 'coin', 'Pay'], ['reports', 'report', 'Reports'], ['setup', 'gear', 'Set up']], kid: [['home', 'check', 'My chores'], ['cal', 'cal', 'Calendar'], ['rewards', 'gift', 'My rewards']] };
@@ -297,10 +297,12 @@ const READY = [['Make the bed', 25, 1, 1, 1], ['Feed the pet', 25, 1, 1, 0], ['S
 const STEPS = 5;
 // Only the PIN is damaged, and the family is still here. The recovery code decides, if it's still good
 const lostPin = () => `${Art.house(0)}${titled('Your PIN needs to be set again')}<p>Its record on this device is damaged. Everything else your family saved is still here.</p>${D.parent?.rec ? btn('userec', 'Use my recovery code', '', 'main') : btn('pinagain', 'Choose a new PIN', '', 'main')}${btn('restore', 'Bring back a backup')}`;
+// Nothing is written while this shows, so what the family saved stays as it is until someone chooses
+const damaged = () => `${Art.house(0)}<h1 tabindex="-1">Something is wrong with the saved data</h1><p>It’s still on this device, but the app can’t read it. You can bring back a backup, or start over.</p>${btn('restore', 'Bring back a backup', '', 'main')}${btn('erase0', 'Erase and start over', '', 'bad')}`;
 const pinBack = () => { W = null; role = 'parent'; tab = 'home'; touched = Date.now(); draw(); };
 ACTIONS.pinagain = () => { if (W?.lost && !D.parent?.pin && !D.parent?.rec) newPin('Choose a new PIN', pinBack); };
 function wizard() {
-  if (W.lost) return lostPin();
+  if (W.damaged) return damaged(); if (W.lost) return lostPin();
   const s = W.step, bar = s ? `<div class="steps" role="img" aria-label="Step ${s} of ${STEPS}">${[1, 2, 3, 4, 5].map(n => `<i class="${n <= s ? 'on' : ''}"></i>`).join('')}</div>` : '', form = (html, word = 'Next', back = true) => `<form class="f" id="w">${html}${err}<button class="btn main" type="submit">${word}</button>${back ? btn('wback', 'Back') : ''}</form>`;
   return bar + [
     () => `${Art.house(9)}${titled('Family Chore Assignments')}<p>Chores and rewards for the whole family, on one shared phone or tablet.</p><ul class="list"><li class="card">Children tap their picture and mark chores done.</li><li class="card">You approve them, behind a PIN.</li><li class="card">Everything stays on this device. No sign-up, ads or tracking.</li></ul><p class="small soft">A parent should do this part. It takes about 2 minutes.</p>${btn('wgo', 'Set it up', '', 'main wide')}${btn('restore', 'Bring back a backup', '', 'wide')}`,
@@ -381,15 +383,15 @@ ACTIONS.looks = () => { const l = store.get('look') || {}; open('Appearance', `<
 /* ---------- Start ---------- */
 function start() {
   const r = Data.load(); D = Data.D; W = null;
-  if (r === 'damaged') { app.innerHTML = `<main class="setup" data-safe>${Art.house(0)}<h1>Something is wrong with the saved data</h1>${talkBtn()}<p>It’s still on this device, but the app can’t read it. You can bring back a backup, or start over.</p>${btn('restore', 'Bring back a backup', '', 'main')}${btn('erase0', 'Erase and start over', '', 'bad')}</main>`; return; }
+  if (r === 'damaged') { W = { damaged: true }; draw(); return; }
   if (r === 'ok' && !D.parent?.pin && D.kids.length) W = { lost: true }; else if (r === 'new' || !D.parent?.pin) W = { step: 0, names: [], kind: 'money' }; else Data.tidy(); draw();
 }
-APP.busy = () => ['#ksheet', '#kfeed', '#party'].some(d => $(d).open) || !!W; let late = false; APP.waiting = () => { late = true; };
+APP.busy = () => ['#ksheet', '#kfeed', '#party'].some(d => $(d).open) || !!W && !W.damaged; let late = false; APP.waiting = () => { late = true; };
 const offerUpdate = () => { if (late && !APP.busy()) { late = false; Kit.banner(); } }; for (const d of ['#ksheet', '#kfeed', '#party']) $(d).addEventListener('close', () => setTimeout(offerUpdate, 50));
 // A few words about the app for feedback, shown on the form first. Never a name, a chore or an amount: a sheet named after one is only "Details".
 APP.context = () => {
   const l = document.documentElement.dataset, title = $('#sheet-title')?.textContent, sheet = $('#ksheet').open ? `, ${FIXED.has(title) ? title : 'Details'}` : $('#party').open ? ', Payment surprise' : '';
-  const screen = W ? W.lost ? 'Setting the PIN again' : `First setup, step ${W.step} of ${STEPS}` : role === null ? Data.D.parent ? 'Who’s here' : 'Damaged data' : `${parent() ? 'Parent' : 'Child'}: ${TABS[parent() ? 'parent' : 'kid'].find(x => x[0] === tab)[2]}`;
+  const screen = W ? W.damaged ? 'Damaged data' : W.lost ? 'Setting the PIN again' : `First setup, step ${W.step} of ${STEPS}` : role === null ? 'Who’s here' : `${parent() ? 'Parent' : 'Child'}: ${TABS[parent() ? 'parent' : 'kid'].find(x => x[0] === tab)[2]}`;
   return `Screen: ${screen}${sheet}. Theme: ${LOOKS[l.look] || LOOKS.home}, ${MODES[l.mode] || MODES.auto}. Text: ${TEXTS[l.text] || TEXTS.normal}.${l.contrast === 'high' ? ' High contrast.' : ''}`;
 };
 start(); Back.start({ back: goBack, depth }); startUpdates();
