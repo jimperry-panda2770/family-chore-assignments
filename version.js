@@ -4,14 +4,28 @@ self.APP = {
   // The id is never shown. It names the saved data, so changing it would lose what families have saved.
   id: 'chore-jar',
   name: 'Family Chore Assignments',
-  version: '1.5.1',
+  version: '1.6.0',
   url: 'https://jimperry-panda2770.github.io/family-chore-assignments/',
-  // The address that receives feedback. Only the parent area can send any. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
+  // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
-  careful: 'Please leave out children\u2019s names.',
+  careful: 'Please leave out names.',
+  // Feedback has no number for the phone. Each message gets its own, used once.
+  lastingNumber: false,
+  qr: 'qr.svg',
+  // Pieces that read aloud reads as one.
+  readParts: '.card,.kid',
   invite: 'Family Chore Assignments keeps track of chores and rewards on one shared phone. No sign-up, no ads.',
   thanks: 'Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
+    { version: '1.6.0', date: 'December 31, 2026', main: 'Your phone’s Back button works, and Feedback is on every screen.', items: [
+      'Your phone’s Back button closes what’s open or goes back a screen. From a person’s first screen it goes to Who’s here and locks, the same as Done.',
+      'If you typed something, Back asks before it’s lost. On Who’s here, press it twice to leave the app.',
+      'Feedback is on every screen, also during setup and for children. You can send another without starting over.',
+      'Feedback can include a picture of the screen. It goes only if you tick its box, and tapping it shows all of it first. Names, chores and amounts are covered.',
+      'Feedback can say which screen and look you were using. You see it first, and can untick it.',
+      'Light or dark now has the choices System, Light and Dark. System matches your phone, as before.',
+      'Voting, sharing and links to other sites are still only in the parent area.'
+    ] },
     { version: '1.5.1', date: 'December 31, 2026', main: 'Large words fit better, and a damaged PIN no longer hides your family.', items: [
       'With large words, buttons grow so all their words show, and the theme names fit.',
       'On the smallest phones, the payment surprise and the text sizes fit the screen.',

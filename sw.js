@@ -1,7 +1,7 @@
 // Keeps the app working without a signal, and holds an update back until the person says yes.
 importScripts('version.js');
 const PREFIX = APP.id + '-', CACHE = PREFIX + APP.version;
-const FILES = ['./', 'index.html', 'privacy.html', 'theme.js', 'styles.css', 'kit.css', 'version.js', 'working.js', 'working.css', 'vote.js', 'vote.css', 'kit.js', 'steps.js', 'data.js', 'art.js', 'app.js', 'qr.svg', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
+const FILES = ['./', 'index.html', 'privacy.html', 'theme.js', 'styles.css', 'kit.css', 'version.js', 'working.js', 'working.css', 'vote.js', 'vote.css', 'back.js', 'back.css', 'kit.js', 'snapshot.js', 'steps.js', 'data.js', 'art.js', 'app.js', 'qr.svg', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));

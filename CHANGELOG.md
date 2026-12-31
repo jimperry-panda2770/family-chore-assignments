@@ -7,6 +7,27 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.5.0 were copied from `version.js` when this file was started.
 
+## [1.6.0] - 2026-12-31
+
+### Added
+- The phone's Back button, with `back.js`. It closes what's open, asks before something typed is lost, goes back a screen, and needs a second press to leave from Who's here.
+- Feedback on every screen, also for children and during setup. It opens on top of what's there, and can send another.
+- An optional picture of the screen in feedback, with `snapshot.js`. It is covered except for the fixed words in `FIXED`.
+- The screen and look in feedback, which can be unticked.
+- Help topics about feedback and the Back button.
+
+### Changed
+- Moved to the shared kit 2.2.2. `olderKit` is gone from `scripts/app-facts.js`.
+- Light or dark says System in place of Match my phone.
+- Locking the parent area also closes an open feedback form.
+
+### Security
+- Children can send feedback, as Jim decided on December 30, 2026. Voting, sharing and links still need the parent. `privacy.html`, Help and README say so.
+- Feedback still has no number for the phone (`lastingNumber: false`).
+
+### Saved data
+- No change to what is stored.
+
 ## [1.5.1] - 2026-12-31
 
 ### Fixed

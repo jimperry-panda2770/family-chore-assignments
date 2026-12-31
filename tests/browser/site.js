@@ -54,7 +54,7 @@ const test = base.test.extend({
 
 const raw = (page, key) => page.evaluate(k => localStorage.getItem(k), key), saved = async (page, key = KEY) => JSON.parse(await raw(page, key));
 const everything = page => page.evaluate(() => ({ ...localStorage }));
-const sheet = page => page.locator('dialog#ksheet'), toast = page => page.locator('#ktoast'), busy = page => page.locator('dialog.working'), title = page => page.locator('main h1');
+const sheet = page => page.locator('dialog#ksheet'), feed = page => page.locator('dialog#kfeed'), toast = page => page.locator('#ktoast'), busy = page => page.locator('dialog.working'), title = page => page.locator('main h1');
 // The final message covers the screen for a moment. This closes it, the way waiting would.
 const settle = async page => { await page.waitForTimeout(60); await expect(busy(page).and(page.locator('[data-look=on][open]'))).toHaveCount(0, { timeout: 20_000 }); await page.evaluate(() => { if (!Working.on) Working.off(); }); };
 // Types a PIN or a code. The last number opens it.
@@ -70,4 +70,4 @@ const card = (page, text) => page.locator('main .card', { hasText: text });
 // Answers from outside services, made up here. Nothing in a test reaches the real ones.
 const answer = async (page, address, reply) => { const got = []; await page.context().route(`${address}**`, route => { got.push({ url: route.request().url(), body: route.request().postData() }); const r = reply(got.length); return r === 'offline' ? route.abort() : route.fulfill({ json: r, headers: { 'Access-Control-Allow-Origin': '*' } }); }); return got; };
 
-module.exports = { test, expect, APP, ROOT, FOLDER, KEY, raw, saved, everything, sheet, toast, busy, title, settle, type, enter, parent, go, tap, card, answer };
+module.exports = { test, expect, APP, ROOT, FOLDER, KEY, raw, saved, everything, sheet, feed, toast, busy, title, settle, type, enter, parent, go, tap, card, answer };
