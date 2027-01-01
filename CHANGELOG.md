@@ -7,6 +7,21 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.5.0 were copied from `version.js` when this file was started.
 
+## [1.8.0] - 2027-01-01
+
+### Added
+- **Linked phones.** A parent can link a child's own phone, with `link.js`. The phones pass codes to each other, as QR codes or messages, and nothing goes online.
+- **Show my parent** on the child's phone, and **Show their chores** and **Paste a code** on the parent's.
+- `qrcode.js`, by Kazuhiko Arase (MIT License), draws the codes.
+
+### Saved data
+- `links` is new in `chore-jar.data`: one record for each linked child. It is left out when there is none, so a family without linked phones is saved exactly as before.
+- `chore-jar.linked` is new, and only on a child's linked phone. `chore-jar.parts` holds pieces of a long code until all of them are scanned.
+- Work that arrives for a chore that was changed or deleted has an `id` that starts with the link's number.
+
+### Security
+- Every code except the first is scrambled with a secret that only the two phones have. A child's phone never gets anything about another child.
+
 ## [1.7.1] - 2026-12-31
 
 ### Fixed

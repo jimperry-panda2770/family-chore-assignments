@@ -9,6 +9,8 @@ Everything is on this device. There are no accounts. **Only a backup file surviv
 | Name | Holds |
 | --- | --- |
 | `chore-jar.data` | The whole family: children, chores, plans, work, payments, stars, goals and settings |
+| `chore-jar.linked` | **Only on a child's linked phone:** the link, that child's chores, and what the parent was shown |
+| `chore-jar.parts` | Pieces of a long code, until all of them are scanned |
 | `chore-jar.look` | The theme, light or dark, the text size and high contrast |
 | `chore-jar.version` | The version last opened, to say "Updated to version X" once |
 | `chore-jar.home` | That someone answered Not now about the Home Screen |
@@ -31,6 +33,8 @@ Everything is on this device. There are no accounts. **Only a backup file surviv
 - `ticks` are steps checked off before the chore is done. The name is the plan, the child and the day.
 - `totals` are what is left of older details, by child and month. `base` on a child is the stars from work that was cleared.
 
+- `links` is there only when a child's phone is linked: `{ kid, b, k, pay, n, got, at, on, said }`. `b` is the link's number, `k` the secret, `n` the last chores code shown, `got` the last done code taken in. `on` and `said` tell if that phone is behind.
+
 ### Changing it is high risk
 
 `clean()` checks everything each time: at every opening, and for backups. **It lets in only what it knows, so a new part that isn't added there disappears at the next opening.** Before any change:
@@ -47,12 +51,31 @@ The PIN keeps children out. It isn't strong protection against someone skilled w
 
 Backups are locked with the parent's own password (AES-GCM, with a key from 600,000 rounds), and never hold the PIN.
 
+## Linked phones
+
+A child's own phone and the parent's pass codes to each other. **Nothing goes online.** A code is a link with its details after the `#`, drawn as a QR code or sent as a message. The rules are in `link.js`, and `tests/unit/link.test.js` runs both phones against each other.
+
+| Code | From, to | Holds |
+| --- | --- | --- |
+| `#link=` | Parent to child, once | Nickname, picture, the link's number and the secret. The only one that isn't scrambled |
+| `#chores=` | Parent to child | That child's chores, plans, decisions, questions and balance. `choresFor()` decides, and **nothing about another child may ever be added** |
+| `#done=` | Child to parent | Everything finished or taken back that the parent hasn't confirmed |
+| `#part=` | Either | A piece of a long code |
+
+- **The child's phone uses the same screens,** with a family of one child, saved under `chore-jar.linked`. A family in `chore-jar.data` always comes first.
+- **Codes are numbered by the clock.** An older or repeated one changes nothing. A done code repeats what it holds until a chores code confirms it, so a missed one loses nothing.
+- **The parent's phone decides.** Nothing is added before a parent says yes, pay is worked out there, and what was already decided stays. `have()` finds the record a piece of work already has, also when its chore was changed since.
+- Steps that the app suggests travel as a short mark (`KNOWN`), to keep codes small. If a list in `steps.js` is added, add its name to `LISTS`. A test checks that. An older app that doesn't know a mark says that it needs an update.
+- The phone's own camera scans. The app never asks for the camera.
+
 ## What leaves the device
 
 | To | When | What is sent |
 | --- | --- | --- |
 | The App Feedback script (Google) | When someone presses Send, a child too | Stars, kind, comment, the version and random numbers that are used once. Which screen and look, unless that is unticked. A covered picture of the screen, only if its box is ticked. Nothing about the family |
 | The App Feedback script (Google) | When a parent opens or sends Vote on ideas | To open it, only the app's name. To vote, the thumbs and a random number that is used only for votes |
+
+A linked child's phone gets codes straight from the parent's phone, or through a messaging app that someone chooses. Nothing in the app sends them.
 
 The tests check each of these. A new address needs Jim's approval, and goes in both `hosts` in `scripts/app-facts.js` and the policy in `index.html`. `privacy.html` and Help have to say so too.
 

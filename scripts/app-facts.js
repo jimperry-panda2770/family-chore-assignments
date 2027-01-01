@@ -12,8 +12,8 @@ module.exports = {
   pageStyles: false,
   // Everything the app uses is kept offline.
   notOffline: [],
-  // Nobody else's code is in the app.
-  others: [],
+  // Other people's code: it draws the QR codes for linked phones. It is read, but never changed or checked for our style.
+  others: ['qrcode.js'],
   // Every note has a main line, from the first version on.
   noMainUpTo: '0.0.0'
 };
