@@ -1,6 +1,6 @@
 {
   "name": "family-chore-assignments",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "private": true,
   "description": "Checks and tests for Family Chore Assignments. The app itself needs none of this.",
   "engines": {
