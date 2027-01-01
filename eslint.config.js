@@ -21,7 +21,7 @@ const rules = {
 };
 
 module.exports = [
-  { ignores: ['node_modules/', 'test-results/', 'playwright-report/', 'blob-report/'] },
+  { ignores: ['node_modules/', 'test-results/', 'playwright-report/', 'blob-report/', 'qrcode.js'] },
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   { files: ['*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'script', globals: { ...browser, ...names('APP') } }, rules: { ...rules, 'no-console': 'error' } },
   // The shared files are written as "const Working = …", so the app can use the name.
@@ -33,9 +33,9 @@ module.exports = [
   { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js', 'tests/**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'commonjs', globals: node }, rules },
   { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js'], rules: { 'no-console': 'off' } },
   // Browser tests hand some code to the page, so they use page names too.
-  { files: ['tests/browser/**/*.js'], languageOptions: { globals: { ...browser, ...names('scrollTo scrollY APP Kit Data Working Vote Back Snapshot') } } },
+  { files: ['tests/browser/**/*.js'], languageOptions: { globals: { ...browser, ...names('scrollTo scrollY APP Kit Data Link Working Vote Back Snapshot') } } },
   // The app's own files share these through the page.
-  { files: ['*.js'], languageOptions: { globals: names('Kit Steps Data Art scrollTo atob btoa Uint8Array AudioContext') } },
+  { files: ['*.js'], languageOptions: { globals: names('Kit Steps Data Art Link qrcode scrollTo atob btoa Uint8Array AudioContext CompressionStream DecompressionStream') } },
   // These files were written before the checks. A leftover name in app.js, a message about a fault for developers, and leaving the PIN out of a backup by name are all fine.
   { files: ['app.js', 'data.js'], rules: { 'no-unused-vars': ['error', { ignoreRestSiblings: true, varsIgnorePattern: '^away$' }], 'no-console': ['error', { allow: ['error'] }] } },
   { files: ['theme.js'], rules: { strict: 'off' } },

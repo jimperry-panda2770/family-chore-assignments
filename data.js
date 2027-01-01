@@ -31,11 +31,14 @@ function clean(d) {
   o.goals = L(d.goals).map(g => ({ id: okId(g?.id), kid: okId(g?.kid), name: S(g?.name, 50), u: one(g?.u, ['money', 'stars'], 'money'), target: I(g?.target), saved: I(g?.saved) })).filter(g => g.id && g.target && kid(g.kid));
   for (const [k, t] of Object.entries(d.totals || {})) { const [a, m] = k.split('|'); if (kid(a) && /^\d{4}-\d\d$/.test(m)) o.totals[k] = { n: I(t?.n), c: I(t?.c), s: I(t?.s) }; }
   for (const [k, t] of Object.entries(d.ticks || {})) { const [p, a, day] = k.split('~'); if (kid(a) && D8(day) && o.plans.some(x => x.id === p)) { const l = L(t).map(x => S(x, 100)).filter(Boolean).slice(0, 20); if (l.length) o.ticks[k] = l; } }
+  // A child's own phone that is linked to this one. See link.js. Left out when there is none
+  const seen = new Set(), links = L(d.links).map(l => ({ kid: okId(l?.kid), b: /^[0-9a-f]{12}$/.test(l?.b) ? l.b : '', k: /^[A-Za-z0-9_-]{43}$/.test(l?.k) ? l.k : '', pay: l?.pay === true, n: I(l?.n, 1e11), got: I(l?.got, 1e11), at: D8(l?.at), on: D8(l?.on), said: S(l?.said, 12) })).filter(l => l.b && l.k && kid(l.kid) && !seen.has(l.kid) && seen.add(l.kid)); if (links.length) o.links = links;
   return o;
 }
+let saver = null; // on a child's linked phone, link.js keeps the family of one under its own name
 let D = fresh();
 function load() { let raw = null; try { raw = localStorage.getItem(KEY); } catch { /* storage is off */ } if (raw === null) return 'new'; let d = null; try { d = clean(JSON.parse(raw)); } catch { /* damaged */ } if (!d) return 'damaged'; D = d; return 'ok'; }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch { return false; } };
+const save = () => { if (saver) return saver(D); try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch { return false; } };
 function eraseAll() { for (const k of Object.keys(localStorage)) if (k.startsWith('chore-jar.') && k !== 'chore-jar.version') localStorage.removeItem(k); D = fresh(); }
 
 /* ---------- PINs, codes and passwords: only a scrambled check is ever kept ---------- */
@@ -92,7 +95,7 @@ const dropChore = x => { D.plans = D.plans.filter(p => p.chore !== x); D.items.f
 function dropKid(x) { // leaves no trace of the child in this app
   for (const k of ['items', 'pays', 'trades', 'goals']) D[k] = D[k].filter(i => i.kid !== x);
   D.plans.forEach(p => { p.kids = p.kids.filter(k => k !== x); p.skip = p.skip.filter(s => !s.endsWith('|' + x)); }); D.plans = D.plans.filter(p => p.kids.length);
-  for (const k of Object.keys(D.totals)) if (k.startsWith(x + '|')) delete D.totals[k]; for (const k of Object.keys(D.ticks)) if (k.split('~')[1] === x) delete D.ticks[k]; D.kids = D.kids.filter(k => k.id !== x);
+  for (const k of Object.keys(D.totals)) if (k.startsWith(x + '|')) delete D.totals[k]; for (const k of Object.keys(D.ticks)) if (k.split('~')[1] === x) delete D.ticks[k]; D.kids = D.kids.filter(k => k.id !== x); if (D.links) { D.links = D.links.filter(l => l.kid !== x); if (!D.links.length) delete D.links; }
 }
 
 /* ---------- Clearing: finished details go after the time the parent chose. Unpaid work and work in review never do ---------- */
@@ -109,5 +112,5 @@ function tidy() {
   if (gone) save(); return gone;
 }
 
-self.Data = { WAYS, get D() { return D; }, set D(x) { D = x; }, fresh, clean, load, save, eraseAll, lock, fits, tryIt, waitLeft, newRecovery, plainCode, seal, unseal, id, today, plus, gap, iso, at, monthsBack, kidOf, choreOf, rate, live, cents, stars, onDay, find, put, check, undo, doneIt, approve, owed, owedItems, starsOf, payAll, unpay, stopPlan, dropChore, dropKid, tidy };
+self.Data = { WAYS, get D() { return D; }, set D(x) { D = x; }, set saver(f) { saver = f; }, fresh, clean, load, save, eraseAll, lock, fits, tryIt, waitLeft, newRecovery, plainCode, seal, unseal, id, today, plus, gap, iso, at, monthsBack, kidOf, choreOf, rate, live, cents, stars, onDay, find, put, check, undo, doneIt, approve, owed, owedItems, starsOf, payAll, unpay, stopPlan, dropChore, dropKid, tidy };
 }

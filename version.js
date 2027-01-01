@@ -4,7 +4,7 @@ self.APP = {
   // The id is never shown. It names the saved data, so changing it would lose what families have saved.
   id: 'chore-jar',
   name: 'Family Chore Assignments',
-  version: '1.7.1',
+  version: '1.8.0',
   url: 'https://jimperry-panda2770.github.io/family-chore-assignments/',
   // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -15,8 +15,16 @@ self.APP = {
   // Pieces that read aloud reads as one.
   readParts: '.card,.kid',
   invite: 'Family Chore Assignments keeps track of chores and rewards on one shared phone. No sign-up, no ads.',
-  thanks: 'Read aloud icon by Microsoft, from Fluent System Icons.',
+  thanks: 'QR codes are drawn with QR Code Generator by Kazuhiko Arase. Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
+    { version: '1.8.0', date: 'January 1, 2027', main: 'A child can check off chores on a phone of their own.', items: [
+      'Link their phone is new, under Set up, then Children, when you open a child. It’s optional, and nothing changes if you don’t use it.',
+      'The phones pass codes to each other. Scan them with the phone’s camera, or send them as a message. Nothing goes online.',
+      'The child’s phone shows only that child’s chores. When they finish some, they tap Show my parent, and you scan the code. The chores go to Review, and you approve them as always.',
+      'After a change, Show their chores gives that phone the latest list. Repeating chores keep coming without a new code.',
+      'You choose if that phone shows pay or stars. Trading stars, goals and past payments stay on the parent’s phone.',
+      'Scanning a code twice, or checking off the same chore on both phones, never counts it twice.'
+    ] },
     { version: '1.7.1', date: 'December 31, 2026', main: 'Short messages no longer cover the buttons at the bottom.', items: [
       'Messages such as Saved now sit above the buttons at the bottom of the screen.',
       'Tap a short message to close it, or have it read aloud.'

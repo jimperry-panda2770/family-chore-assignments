@@ -26,7 +26,7 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 
 ## Saved information: always
 1. Treat every change to what is saved as high risk. Read `docs/how-it-works.md` first.
-2. **The app's `id` is `chore-jar`, from its first name, and every storage name starts with `chore-jar.`** Never "fix" this. The family's information is in `chore-jar.data`. A renamed place looks empty, and families would lose everything.
+2. **The app's `id` is `chore-jar`, from its first name, and every storage name starts with `chore-jar.`** Never "fix" this. The family's information is in `chore-jar.data`, and a child's linked phone keeps its list in `chore-jar.linked`. A renamed place looks empty, and families would lose everything.
 3. This app has its own way of saving, in `data.js`. It has no upgrade steps: `clean()` checks whatever it finds each time the app opens, and leaves out what it doesn't know. **So a new part must be added to `clean()`, or it is lost at the next opening.** Keep it reading every older shape. Rename or remove nothing there without Jim's yes for that exact change.
 4. Before changing the shape, add a test that opens a family saved by the published version. Keep `tests/samples.js` in the old shape for it.
 5. **Money and stars:** approved work keeps what it earned, whatever changes later. Clearing old details never changes what is owed or how many stars a child has. `tests/unit/data.test.js` checks this.
@@ -35,7 +35,7 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 
 ## Security and privacy: always
 1. Everything in this repository is public, forever, even after it is deleted. Never commit passwords, keys, tokens, names, backup files or anyone's information.
-2. **Nothing a family types may ever leave the device.** Never add an outside address, sign-in, tracker or online storage without Jim's approval. An approved address goes in **both** `hosts` in `scripts/app-facts.js` and the policy in `index.html`.
+2. **Nothing a family types may ever leave the device, except in codes between linked phones,** which a person scans or sends. Nothing goes online. A child's phone never gets anything about another child: `choresFor()` in `link.js` decides. Every code but the first is scrambled, and pay is worked out only on the parent's phone. Never add an outside address, sign-in, tracker or online storage without Jim's approval. An approved address goes in **both** `hosts` in `scripts/app-facts.js` and the policy in `index.html`.
 3. **Children can send feedback, but can't reach** voting, sharing, links to other sites or anything that changes pay. Every action for parents checks `parent()` itself, not only its button. Add a new one to the test for it in `tests/browser/app.spec.js`.
 4. Feedback carries no number for the phone. Each message gets its own random numbers, used once (`lastingNumber: false`). Its picture starts unticked and covers everything that isn't in `FIXED` in `app.js`. Never add anything a family typed there, and add new screens to `tests/browser/standards.spec.js`. `APP.context` names only fixed screens. Votes have a random number of their own, used for nothing else.
 5. PINs, codes and passwords are never kept, only a scrambled check. A backup is locked with a password, and never holds the PIN. Don't lower the number of rounds in `data.js`.
@@ -52,6 +52,7 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - Major: people have to do something, or it can't be undone. Minor: something new. Patch: a fix.
 
 ## What the app needs to keep
+- **Linking a child's phone is optional.** One shared phone works as it always did. Codes that arrive twice, late or out of order never count a chore twice or lose one.
 - Children tap their own picture. A parent approves, behind a PIN. Nothing is earned before that.
 - The parent area locks after 2 minutes, when the app is left, and after every reload.
 - Help with the version at the top and a search box, and a walkthrough for parents and one for children.
@@ -66,7 +67,7 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - The app never asks for a full name, birthday, photo, email or school.
 - A share button with a QR code, and **More of our apps**, both only for parents.
 
-Family Chore Assignments and Chore Pay are two different apps. This one is public and keeps everything on one phone.
+Family Chore Assignments and Chore Pay are two different apps. This one is public and keeps everything on the family's own phones.
 
 ## The shared parts
 **Never edit a kit file inside the app,** not even one line: `kit.js`, `kit.css`, `working.js`, `working.css`, `back.js`, `back.css`, `vote.js`, `vote.css` and `snapshot.js`. Put the difference in `APP` settings in `version.js`, or in the app's own files. If nothing fits, stop and tell Jim: the kit needs a new setting in PWA-Template first. `npm run check:kit` fails when a copy was changed.
@@ -81,6 +82,8 @@ Fill in every part of `.github/PULL_REQUEST_TEMPLATE.md`: purpose, changes, file
 | --- | --- |
 | `app.js` | Every screen, the PIN and code screens, setup, walkthrough, Help |
 | `data.js` | What is saved, the rules for chores, pay and stars, PIN checks, backups, clearing |
+| `link.js` | Linked phones: what each code holds, scrambling, and taking codes in |
+| `qrcode.js` | Other people's code. Never edit it |
 | `steps.js` | Steps for chores. Also in Chore Pay |
 | `art.js` | The house and the children's pictures |
 | `theme.js`, `styles.css` | Colors, text sizes and layout |
