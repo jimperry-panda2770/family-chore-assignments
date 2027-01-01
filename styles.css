@@ -114,5 +114,5 @@ html[data-text=xxl] .bank { flex-direction: column; text-align: center; gap: .3r
 #ksheet label.field:has(input:focus-visible) { outline: none; }
 #ksheet .looks .sw-fantastic i { background: linear-gradient(90deg, #fff 0 9.09%, #ffafc8 0 18.18%, #74d7ee 0 27.27%, #613915 0 36.36%, #000 0 45.45%, #e40303 0 54.54%, #ff8c00 0 63.63%, #ffed00 0 72.72%, #008026 0 81.81%, #004dff 0 90.9%, #750787 0); }
 /* Messages sit above the buttons at the bottom */
-#ktoast, #backnote { bottom: calc(var(--nav, 0px) + 1rem + env(safe-area-inset-bottom)); }
+html #ktoast, html #backnote { bottom: calc(var(--nav, 0px) + 1rem + env(safe-area-inset-bottom)); }
 #party .talk { justify-self: end; }

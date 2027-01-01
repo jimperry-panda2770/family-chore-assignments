@@ -4,7 +4,7 @@ self.APP = {
   // The id is never shown. It names the saved data, so changing it would lose what families have saved.
   id: 'chore-jar',
   name: 'Family Chore Assignments',
-  version: '1.7.0',
+  version: '1.7.1',
   url: 'https://jimperry-panda2770.github.io/family-chore-assignments/',
   // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -17,6 +17,10 @@ self.APP = {
   invite: 'Family Chore Assignments keeps track of chores and rewards on one shared phone. No sign-up, no ads.',
   thanks: 'Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
+    { version: '1.7.1', date: 'December 31, 2026', main: 'Short messages no longer cover the buttons at the bottom.', items: [
+      'Messages such as Saved now sit above the buttons at the bottom of the screen.',
+      'Tap a short message to close it, or have it read aloud.'
+    ] },
     { version: '1.7.0', date: 'December 31, 2026', main: 'Paste a list, and it turns into chore steps.', items: [
       'When you add or edit a chore, open Steps and tap Paste a list. Paste a list or a few sentences, then tap Make steps.',
       'Look the steps over and change anything you like. Nothing is saved until you save the chore.',
