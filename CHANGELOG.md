@@ -7,6 +7,15 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.5.0 were copied from `version.js` when this file was started.
 
+## [1.7.0] - 2026-12-31
+
+### Added
+- **Paste a list**, in the editor in `steps.js`. `Steps.split()` turns lines, numbers, tick boxes, sentences, semicolons or commas into steps, on the device. They go into the editor to check, and are saved with the form. The same file is in the other chore app.
+- Saving while words are still in the paste box asks to make steps or not add them first.
+
+### Saved data
+- Nothing changed. Steps are kept as before.
+
 ## [1.6.1] - 2026-12-31
 
 ### Fixed
