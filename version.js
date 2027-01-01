@@ -4,7 +4,7 @@ self.APP = {
   // The id is never shown. It names the saved data, so changing it would lose what families have saved.
   id: 'chore-jar',
   name: 'Family Chore Assignments',
-  version: '1.8.0',
+  version: '1.8.1',
   url: 'https://jimperry-panda2770.github.io/family-chore-assignments/',
   // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -17,6 +17,11 @@ self.APP = {
   invite: 'Family Chore Assignments keeps track of chores and rewards on one shared phone. No sign-up, no ads.',
   thanks: 'QR codes are drawn with QR Code Generator by Kazuhiko Arase. Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
+    { version: '1.8.1', date: 'January 1, 2027', main: 'A clearer walkthrough for parents and children.', items: [
+      'Show me around has one step on each screen. Back and Next always stay in the same place, and an X closes it.',
+      'Parents can also see every step on one page.',
+      'Short messages stay above the buttons at the bottom, also when the screen turns.'
+    ] },
     { version: '1.8.0', date: 'January 1, 2027', main: 'A child can check off chores on a phone of their own.', items: [
       'Link their phone is new, under Set up, then Children, when you open a child. It’s optional, and nothing changes if you don’t use it.',
       'The phones pass codes to each other. Scan them with the phone’s camera, or send them as a message. Nothing goes online.',

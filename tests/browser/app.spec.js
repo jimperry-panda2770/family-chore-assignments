@@ -8,9 +8,9 @@ test('a new family sets up, and a child finds chores to do', async ({ page, site
   for (const [a, b, says] of [['111111', '111111', 'too easy'], ['123456', '123456', 'too easy'], [PIN, '246803', 'don’t match']]) { await page.locator('[name=a]').fill(a); await page.locator('[name=b]').fill(b); await next(); await expect(problem).toContainText(says); }
   await page.locator('[name=b]').fill(PIN); await next(); await expect(page.locator('.code')).toHaveText(/^([A-Z2-9]{4} ){3}[A-Z2-9]{4}$/); const code = await page.locator('.code').innerText(); await next(); await expect(problem).toContainText('Tick the box'); await page.locator('[name=ok]').check(); await next();
   await page.locator('[name=n0]').fill('Fern'); await page.locator('[name=n1]').fill('fern'); await next(); await expect(problem).toContainText('different nickname'); await page.locator('[name=n1]').fill('Moss'); await next(); await next(); await next('Finish');
-  await expect(sheet(page).locator('h2')).toHaveText('Children tap their picture'); for (let i = 0; i < 6; i++) await tap(page, 'Next'); await tap(page, 'Got it');
+  await expect(sheet(page).locator('.step h3')).toHaveText('Children tap their picture'); for (let i = 0; i < 6; i++) await tap(page, 'Next'); await tap(page, 'Finish');
   const s = await saved(page); expect(s.kids.map(k => k.name)).toEqual(['Fern', 'Moss']); expect(s.chores.map(c => c.name)).toEqual(['Make the bed', 'Set the table', 'Wash the dishes', 'Take out the trash']); expect(JSON.stringify(s)).not.toContain(PIN); expect(JSON.stringify(s)).not.toContain(code.replace(/ /g, ''));
-  await tap(page, 'Done'); await enter(page, 'Fern'); await expect(title(page)).toHaveText('3 chores to do today'); await expect(sheet(page).locator('h2')).toHaveText('Your chores');
+  await tap(page, 'Done'); await enter(page, 'Fern'); await expect(title(page)).toHaveText('3 chores to do today'); await expect(sheet(page).locator('.step h3')).toHaveText('Your chores');
 });
 
 test('from I did it to paid: nothing is earned until a parent approves', async ({ page, site }) => {

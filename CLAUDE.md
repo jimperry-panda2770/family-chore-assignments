@@ -52,6 +52,8 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - Major: people have to do something, or it can't be undone. Minor: something new. Patch: a fix.
 
 ## What the app needs to keep
+`npm run check:standards` says which of our shared standards this app doesn't have yet. It only warns. The answers are in `scripts/standards-here.json`. **Only Jim decides that a standard isn't for this app.**
+
 - **Linking a child's phone is optional.** One shared phone works as it always did. Codes that arrive twice, late or out of order never count a chore twice or lose one.
 - Children tap their own picture. A parent approves, behind a PIN. Nothing is earned before that.
 - The parent area locks after 2 minutes, when the app is left, and after every reload.
