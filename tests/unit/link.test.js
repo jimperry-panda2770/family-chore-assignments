@@ -57,7 +57,11 @@ test('repeating chores keep coming for weeks without a new code, and old days do
 });
 test('codes for another child, changed codes and made-up ones are refused', async () => {
   const P = open(data()), A = await join(P, 'k1'), _ = await join(P, 'k2'); void _; finish(A, 'Make the bed'); const url = await A.Link.doneCode(), was = JSON.stringify(P.D), two = P.Link.linkOf('k2').b; await assert.rejects(done(P, A, url.replace(/done=.{12}/, `done=${two}`))); await assert.rejects(done(P, A, url.slice(0, -6) + 'AAAAAA')); await assert.rejects(done(P, A, url.replace(/done=.{12}/, 'done=aaaaaaaaaaaa')), /gone/); await assert.rejects(chores(P, A, await P.Link.choresCode(P.Link.linkOf('k2'))), /gone/);
-  await assert.rejects(done(P, A, url.replace('#done', '#chores').replace('#chores', '#done').replace(/.$/, c => c === 'A' ? 'B' : 'A'))); assert.equal(JSON.parse(was).items.length, P.D.items.length); for (const t of ['', 'hello', '#done=', '#link=eyJ2IjoxfQaaaaaaaaaaaaaa', `#part=aaaaaaaa.0.2.${'x'.repeat(30)}`, `#part=aaaaaaaa.3.2.${'x'.repeat(30)}`]) assert.equal(P.Link.read(t), null, t);
+  // One letter changed, anywhere but the last: that one has spare bits, so changing it can leave the very same code
+  const from = url.indexOf('.', url.indexOf('#')) + 1, other = (u, at) => u.slice(0, at) + (u[at] === 'A' ? 'B' : 'A') + u.slice(at + 1); for (const at of [from, from + 9, from + 20, url.length - 30, url.length - 2]) await assert.rejects(done(P, A, other(url, at)), undefined, `letter ${at - from}`);
+  // A code for the other direction isn't taken, even with the right link
+  await assert.rejects(chores(P, A, url.replace('#done', '#chores'))); await assert.rejects(done(P, A, (await P.Link.choresCode(P.Link.linkOf('k1'))).replace('#chores', '#done')));
+  assert.equal(JSON.parse(was).items.length, P.D.items.length); for (const t of ['', 'hello', '#done=', '#link=eyJ2IjoxfQaaaaaaaaaaaaaa', `#part=aaaaaaaa.0.2.${'x'.repeat(30)}`, `#part=aaaaaaaa.3.2.${'x'.repeat(30)}`]) assert.equal(P.Link.read(t), null, t);
 });
 test('a phone that someone tampered with can’t send odd days, amounts or long words', async () => {
   const P = open(data()), C = await join(P), l = P.Link.linkOf('k1'), send = o => C.Link.seal('done', C.Link.me, { v: 1, m: 5, c: 1, d: '2027-01-06', w: [['c1', 'Make the bed'], ['zz', 'x'.repeat(900)]], x: [], u: [], ...o }), n = P.D.items.length;
